@@ -344,6 +344,11 @@ Each scenario is run on purpose, with what actually happened recorded.
 | Re-upload an already stored chunk | Harmless | Nodes replied 200 `alreadyExisted`, no duplicate files created | None needed |
 | Download after a storage node is killed | Fails over to another replica | Download succeeded, byte-identical (SHA-256 match); 7 failovers, matching the 7 chunks whose first replica was on the dead node | None needed |
 | Download when one stored chunk is corrupted on disk | Corrupt replica detected and skipped | Hash check caught it (`corrupt replicas 1`), another replica was used, output byte-identical | None needed. Corrupt copy still marked committed: needs an integrity scrubber |
+| Upload while a node is down but not yet detected | Quorum absorbs it; repair restores the missing copy | 4 chunks ended with 2 copies; repair brought all back to 3 and a download was byte-identical | None needed |
+| Node killed (SIGKILL) and stays dead | Detected, then chunks re-replicated after a grace period | Detected after 13.8 s; 23 chunks (about 115 MiB) back to 3 copies 85.8 s after the kill (60 s grace + about 12 s copying, throttled to 10 chunks per 5 s); n=1 | None needed |
+| Repair target dead but not yet detected | Repair retries until detection | 3 failed passes (about 15 s), then repair succeeded on live nodes | Skip unreachable targets within a pass |
+| Repair target stops answering before being marked dead | Repair should not keep retrying it | Cycle stops after one failed attempt, avoids the node for 30 s, repairs onto another node on the next pass (integration test: 1 wasted attempt, then success) | Fixed |
+| Dead node returns after its chunks were re-replicated | Cluster stays correct | Chunks end with 4 healthy copies (30 of 60 chunks observed); data intact, storage wasted | Not fixed: excess-replica cleanup is future work |
 ### Planned
 
 | Scenario | Expected | What actually happened | Fix |
