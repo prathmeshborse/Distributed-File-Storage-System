@@ -6,6 +6,7 @@ import { pipeline } from 'node:stream/promises';
 import { Transform } from 'node:stream';
 import { createHash, randomUUID } from 'node:crypto';
 import { startHeartbeat } from './heartbeat.js';
+import { createReplicateHandler } from './replicate.js';
 
 import { verifyTicket, signTicket } from './ticket.js';
 import path from 'node:path';
@@ -72,7 +73,7 @@ function getBearerToken(req) {
 
 // Proof for the client that THIS node stored the chunk. The Master verifies it later.
 function makeReceipt(hash) {
-  return signTicket({ op: 'stored', hash, node: NODE_ID }, TICKET_SECRET, 3600);
+	return signTicket({ op: 'stored', hash, node: NODE_ID }, TICKET_SECRET, 3600);
 }
 
 // ============================================================================
@@ -150,12 +151,12 @@ app.get('/health', (_req, res) => res.json({ ok: true }));
  */
 app.post('/chunks/:hash', async (req, res) => {
 	const expected = req.params.hash.toLowerCase();
-	
+
 	// Validate the URL hash parameter
 	if (!HASH_RE.test(expected)) {
 		return res.status(400).json({ error: 'hash must be 64 hex characters (SHA-256)' });
 	}
-	
+
 	const check = verifyTicket(getBearerToken(req), TICKET_SECRET, {
 		op: 'put',
 		hash: expected,
@@ -307,6 +308,11 @@ app.get('/chunks/:hash', async (req, res) => {
 	}
 });
 
+app.post(
+	'/replicate/:hash',
+	express.json({ limit: '10kb' }),
+	createReplicateHandler({ dataDir: DATA_DIR, nodeId: NODE_ID, secret: TICKET_SECRET, maxChunkBytes: MAX_CHUNK_BYTES })
+);
 // ============================================================================
 // SERVER STARTUP
 // ============================================================================

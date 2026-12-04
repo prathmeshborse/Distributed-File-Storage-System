@@ -12,6 +12,7 @@ export function startNodeHealth() {
       query(
         `UPDATE nodes
          SET status = $2::text,
+             status_changed_at = now(),
              last_heartbeat = CASE WHEN $2::text = 'alive' THEN now() ELSE last_heartbeat END
          WHERE id = $1`,
         [id, status]

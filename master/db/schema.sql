@@ -22,7 +22,8 @@ CREATE TABLE nodes (
     address        TEXT NOT NULL,                    -- e.g. 'http://storage-1:4001'
     status         TEXT NOT NULL DEFAULT 'alive'
                    CHECK (status IN ('alive', 'dead', 'draining')),
-    last_heartbeat TIMESTAMPTZ
+    last_heartbeat TIMESTAMPTZ,                      -- when the Master last saw this node come alive
+    status_changed_at TIMESTAMPTZ NOT NULL DEFAULT now() -- when the status last changed (repair waits after a death)
 );
 
 CREATE TABLE files (

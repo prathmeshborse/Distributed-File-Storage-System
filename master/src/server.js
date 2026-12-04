@@ -5,6 +5,8 @@ import complete from './complete.js';
 import download from './download.js';
 import heartbeatRoute from './heartbeatRoute.js';
 import { startNodeHealth } from './health.js';
+import replicationRoute from './replicationRoute.js';
+import { startRepair } from './repair.js';
 
 const app = express();
 // app.use(express.json()); // fine here: Master only receives small JSON, never file bytes
@@ -13,6 +15,7 @@ app.use('/api', uploadInit);
 app.use('/api', complete);
 app.use('/api', download);
 app.use('/api', heartbeatRoute);
+app.use('/api', replicationRoute);
 
 const PORT = Number(process.env.PORT || 3000);
 
@@ -43,4 +46,5 @@ app.get('/api/admin/nodes', async (_req, res) => {
 app.listen(PORT, () => {
 	console.log(`master listening on :${PORT}`);
 	startNodeHealth();
+	startRepair();
 });
