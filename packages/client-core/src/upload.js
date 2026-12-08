@@ -18,6 +18,17 @@ const sleep = (ms, signal) =>
     );
   });
 
+// fetch() hides the real network error in err.cause (sometimes an AggregateError with one error
+// per address tried). Turn it into something short and useful, e.g. "ECONNREFUSED".
+export function describeFetchError(err) {
+  const cause = err?.cause;
+  if (cause?.code) return cause.code;
+  if (Array.isArray(cause?.errors) && cause.errors.length > 0) {
+    return [...new Set(cause.errors.map((e) => e.code || e.message))].join(' / ');
+  }
+  return cause?.message || err?.message || String(err);
+}
+
 export class UploadError extends Error {
   constructor(message, details = {}) {
     super(message);
@@ -32,6 +43,7 @@ export class UploadError extends Error {
 //   streams        how many chunks upload at the same time (all replicas of a chunk go in parallel)
 //   chunkDelayMs   "slow motion": wait this long before each chunk, so you have time to
 //                  stop a node in the middle of an upload
+//   maxAttempts    tries per copy for network errors and 5xx, waiting retryDelayMs, 2x, ... between them
 //   onEvent(e)     called for every step, so a UI can draw the upload live (event list below)
 //   signal         an AbortSignal to cancel
 //
@@ -53,7 +65,8 @@ export async function uploadFile({
   streams = 4,
   chunkSize = CHUNK_SIZE,
   chunkDelayMs = 0,
-  maxAttempts = 2,
+  maxAttempts = 3,
+  retryDelayMs = 300,
   onEvent = () => {},
   signal,
 }) {
@@ -137,11 +150,13 @@ export async function uploadFile({
   let bytesSent = 0;
   let failedTargets = 0;
 
-  // One chunk to one node. Retries network errors and 5xx once; 4xx will not get better.
+  // One chunk to one node. Network errors and 5xx are retried after a short, growing pause
+  // (a node that is down stays down, but a brief hiccup clears); 4xx will not get better.
   async function putReplica(index, target, data) {
     emit({ type: 'replica-start', index, node: target.node });
     let lastError = 'unknown error';
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      if (attempt > 1) await sleep(retryDelayMs * (attempt - 1), signal);
       try {
         const res = await fetch(target.url, {
           method: 'POST',
@@ -159,10 +174,10 @@ export async function uploadFile({
         if (res.status < 500) break;
       } catch (err) {
         if (signal?.aborted) throw err;
-        lastError = err.cause?.code || err.message; // ECONNREFUSED when the node is down
+        lastError = describeFetchError(err); // ECONNREFUSED when the node is down
       }
     }
-    emit({ type: 'replica-failed', index, node: target.node, error: lastError });
+    emit({ type: 'replica-failed', index, node: target.node, error: lastError, attempts: maxAttempts });
     return { ok: false, node: target.node, error: lastError };
   }
 

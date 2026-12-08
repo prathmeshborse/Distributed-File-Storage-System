@@ -11,7 +11,7 @@
 import { uploadFile } from '@dfs/client-core';
 import { fileSource } from '@dfs/client-core/node';
 
-const MASTER = process.env.MASTER_URL || 'http://localhost:3000';
+const MASTER = process.env.MASTER_URL || 'http://127.0.0.1:3000';
 
 function parseArgs(argv) {
   const args = { file: null, streams: 4, delayMs: 0, events: false, json: false };
@@ -37,6 +37,8 @@ const fail = (message) => {
 if (!args.file) fail('usage: npm run upload -- <file> [--streams 4] [--delay-ms 0] [--events] [--json]');
 if (!Number.isInteger(args.delayMs) || args.delayMs < 0) fail('--delay-ms must be a whole number >= 0');
 
+const failedWhy = new Map(); // "index:node" -> error, filled by replica-failed events
+
 function onEvent(e) {
   if (args.events && !args.json) {
     const { type, ...rest } = e;
@@ -52,11 +54,14 @@ function onEvent(e) {
       log(`2) upload-init: fileId ${e.fileId}, ${e.replicas} replicas, write quorum ${e.writeQuorum}`);
       log('3) uploading:');
       break;
+    case 'replica-failed':
+      failedWhy.set(`${e.index}:${e.node}`, e.error);
+      break;
     case 'chunk-done':
-      if (e.failed.length > 0)
-        log(
-          `   chunk ${e.index}: stored on ${e.confirmed.join(', ') || 'no node'}, FAILED on ${e.failed.join(', ')}`
-        );
+      if (e.failed.length > 0) {
+        const why = e.failed.map((n) => `${n} (${failedWhy.get(`${e.index}:${n}`)})`).join(', ');
+        log(`   chunk ${e.index}: stored on ${e.confirmed.join(', ') || 'no node'}, FAILED on ${why}`);
+      }
       if (e.done % 10 === 0 || e.done === e.total) log(`   uploaded ${e.done}/${e.total} chunks`);
       break;
     case 'complete-rejected':
@@ -106,7 +111,14 @@ try {
 } catch (err) {
   const reason = err.cause?.code ? `${err.message} (${err.cause.code})` : err.message;
   console.error(`upload failed: ${reason}`);
-  if (err.body?.failedChunks) console.error('   ', JSON.stringify(err.body.failedChunks));
+  for (const c of err.body?.failedChunks ?? []) {
+    console.error(`   chunk ${c.index}: ${c.confirmed} confirmed copy, ${c.needed} needed`);
+  }
+  const reasons = Object.entries(err.summary?.failureReasons ?? {});
+  if (reasons.length > 0) {
+    console.error('failed node writes:');
+    for (const [r, count] of reasons) console.error(`   ${r}  (x${count})`);
+  }
   if (err.cause?.code === 'ECONNREFUSED') console.error(`is the Master running at ${MASTER}?`);
   process.exitCode = 1;
 } finally {

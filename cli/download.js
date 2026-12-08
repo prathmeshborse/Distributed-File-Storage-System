@@ -12,7 +12,7 @@ import { stat } from 'node:fs/promises';
 import { downloadFile } from '@dfs/client-core';
 import { fileSink } from '@dfs/client-core/node';
 
-const MASTER = process.env.MASTER_URL || 'http://localhost:3000';
+const MASTER = process.env.MASTER_URL || 'http://127.0.0.1:3000';
 
 function parseArgs(argv) {
   const args = { fileId: null, out: null, streams: 4, force: false, json: false };

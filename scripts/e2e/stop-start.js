@@ -16,8 +16,8 @@ const opt = (name, fallback) => {
 };
 const asJson = argv.includes('--json');
 
-const masterUrl = process.env.MASTER_URL || `http://localhost:${MASTER_PORT}`;
-const controllerUrl = process.env.CONTROLLER_URL || `http://localhost:${CONTROLLER_PORT}`;
+const masterUrl = process.env.MASTER_URL || `http://127.0.0.1:${MASTER_PORT}`;
+const controllerUrl = process.env.CONTROLLER_URL || `http://127.0.0.1:${CONTROLLER_PORT}`;
 
 try {
   const result = await runStopStartScenario({

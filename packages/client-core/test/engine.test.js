@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { createHash } from 'node:crypto';
 import { test, done } from '@dfs/common/testing';
-import { uploadFile, downloadFile, UploadError, DownloadError } from '../src/index.js';
+import { uploadFile, downloadFile, UploadError, DownloadError, describeFetchError } from '../src/index.js';
 import { memorySource, memorySink, randomBytes } from '../src/memory.js';
 
 console.log('\nUpload/download engine tests\n');
@@ -26,12 +26,19 @@ const listen = async (handler) => {
 };
 
 // Three fake nodes. `mode` per node: 'ok' | 'down' (500) | 'corrupt' (serves wrong bytes).
+// flaky[id] > 0: the next that-many requests to that node fail with 503, then it recovers.
 const stored = { a: new Map(), b: new Map(), c: new Map() };
 const mode = { a: 'ok', b: 'ok', c: 'ok' };
+const flaky = { a: 0, b: 0, c: 0 };
 const nodes = {};
 for (const id of ['a', 'b', 'c']) {
   nodes[id] = await listen(async (req, res) => {
     const hash = req.url.split('/').pop();
+    if (flaky[id] > 0) {
+      flaky[id]--;
+      req.resume();
+      return json(res, 503, { error: 'hiccup' });
+    }
     if (mode[id] === 'down') {
       req.resume();
       return json(res, 500, { error: 'down' });
@@ -151,6 +158,40 @@ test('two nodes down: complete is rejected and UploadError carries the details',
     mode.b = 'ok';
     mode.c = 'ok';
   }
+});
+
+test('a brief hiccup is retried after a pause, so the copy still lands', async () => {
+  flaky.c = 2; // two failures, then fine: the third attempt succeeds
+  const events = [];
+  const r = await upload({ onEvent: (e) => events.push(e), retryDelayMs: 20, streams: 1 });
+  assert.equal(r.failedTargets, 0);
+  assert.equal(r.underReplicatedChunks, 0);
+  assert.equal(events.filter((e) => e.type === 'replica-failed').length, 0);
+});
+
+test('a node that keeps failing is reported with its error after all attempts', async () => {
+  mode.c = 'down';
+  const events = [];
+  try {
+    const r = await upload({ onEvent: (e) => events.push(e), retryDelayMs: 5 });
+    const failed = events.filter((e) => e.type === 'replica-failed');
+    assert.equal(failed.length, 3);
+    assert.equal(failed[0].attempts, 3);
+    assert.match(failed[0].error, /HTTP 500 down/);
+    assert.deepEqual(Object.keys(r.failureReasons), ['c: HTTP 500 down']);
+  } finally {
+    mode.c = 'ok';
+  }
+});
+
+test('describeFetchError finds the real network error', () => {
+  assert.equal(
+    describeFetchError({ message: 'fetch failed', cause: { code: 'ECONNREFUSED' } }),
+    'ECONNREFUSED'
+  );
+  const both = { message: 'fetch failed', cause: { errors: [{ code: 'ETIMEDOUT' }, { code: 'ETIMEDOUT' }] } };
+  assert.equal(describeFetchError(both), 'ETIMEDOUT');
+  assert.equal(describeFetchError(new Error('boom')), 'boom');
 });
 
 test('slow motion waits before each chunk', async () => {

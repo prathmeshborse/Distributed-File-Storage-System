@@ -1,5 +1,6 @@
 import { sha256Hex } from './hash.js';
 import { getJson } from './api.js';
+import { describeFetchError } from './upload.js';
 
 export class DownloadError extends Error {
   constructor(message, details = {}) {
@@ -86,7 +87,7 @@ export async function downloadFile({ masterUrl, fileId, sink, streams = 4, onEve
         }
       } catch (err) {
         if (signal?.aborted) throw err;
-        reason = err.cause?.code || err.message;
+        reason = describeFetchError(err);
       }
       stats.failovers++;
       reasons.push(`${target.node}: ${reason}`);

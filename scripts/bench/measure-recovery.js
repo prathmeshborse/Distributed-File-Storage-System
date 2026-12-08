@@ -13,8 +13,8 @@
 // Expect roughly: detection 11-19s, then the grace period (60s by default), then the copy time.
 import { controllerApi } from '@dfs/client-core';
 
-const MASTER = process.env.MASTER_URL || 'http://localhost:3000';
-const CONTROLLER = process.env.CONTROLLER_URL || 'http://localhost:4100';
+const MASTER = process.env.MASTER_URL || 'http://127.0.0.1:3000';
+const CONTROLLER = process.env.CONTROLLER_URL || 'http://127.0.0.1:4100';
 const controller = controllerApi(CONTROLLER);
 const nodeId = process.argv[2];
 const asJson = process.argv.includes('--json');

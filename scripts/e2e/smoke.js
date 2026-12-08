@@ -7,7 +7,7 @@
 // Needs: Postgres up, Master on :3000, storage nodes on :4001-4005.
 import { createHash } from 'node:crypto';
 
-const MASTER = process.env.MASTER_URL || 'http://localhost:3000';
+const MASTER = process.env.MASTER_URL || 'http://127.0.0.1:3000';
 
 const text = process.argv[2] || `hello from the smoke test at ${new Date().toISOString()}`;
 const data = Buffer.from(text);

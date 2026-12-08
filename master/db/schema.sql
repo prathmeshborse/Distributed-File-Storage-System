@@ -64,8 +64,8 @@ CREATE INDEX idx_locations_chunk       ON chunk_locations (chunk_id, status);
 
 -- The five local nodes. Must match packages/common/src/cluster.js (a test checks this).
 INSERT INTO nodes (id, address) VALUES
-    ('node-1', 'http://localhost:4001'),
-    ('node-2', 'http://localhost:4002'),
-    ('node-3', 'http://localhost:4003'),
-    ('node-4', 'http://localhost:4004'),
-    ('node-5', 'http://localhost:4005');
+    ('node-1', 'http://127.0.0.1:4001'),
+    ('node-2', 'http://127.0.0.1:4002'),
+    ('node-3', 'http://127.0.0.1:4003'),
+    ('node-4', 'http://127.0.0.1:4004'),
+    ('node-5', 'http://127.0.0.1:4005');

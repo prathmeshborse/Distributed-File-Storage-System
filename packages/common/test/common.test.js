@@ -82,9 +82,9 @@ test('cors answers a preflight with 204 and never calls the route', () => {
 test('cors adds the headers to normal requests and continues', () => {
   const res = fakeRes();
   let nextCalled = false;
-  cors({ origin: 'http://localhost:5173' })({ method: 'GET' }, res, () => (nextCalled = true));
+  cors({ origin: 'http://127.0.0.1:5173' })({ method: 'GET' }, res, () => (nextCalled = true));
   assert.equal(nextCalled, true);
-  assert.equal(res.headers['access-control-allow-origin'], 'http://localhost:5173');
+  assert.equal(res.headers['access-control-allow-origin'], 'http://127.0.0.1:5173');
   assert.equal(res.headers.vary, 'Origin');
 });
 
@@ -126,7 +126,7 @@ test('the cluster has five nodes on ports 4001-4005', () => {
     NODES.map((n) => [n.id, n.port]),
     [1, 2, 3, 4, 5].map((i) => [`node-${i}`, 4000 + i])
   );
-  assert.equal(nodeById('node-3').address, 'http://localhost:4003');
+  assert.equal(nodeById('node-3').address, 'http://127.0.0.1:4003');
 });
 
 test('schema.sql seeds exactly the nodes in cluster.js', async () => {

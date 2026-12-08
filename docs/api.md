@@ -5,9 +5,9 @@ Three HTTP services. All of them answer CORS preflights, so a browser page on an
 
 | Service | Default address | Started with |
 |---|---|---|
-| Master | `http://localhost:3000` | `npm run master` |
-| Storage nodes | `http://localhost:4001` ... `4005` | `npm run nodes` (via the controller) |
-| Cluster controller (dev only) | `http://localhost:4100` | `npm run nodes` |
+| Master | `http://127.0.0.1:3000` | `npm run master` |
+| Storage nodes | `http://127.0.0.1:4001` ... `4005` | `npm run nodes` (via the controller) |
+| Cluster controller (dev only) | `http://127.0.0.1:4100` | `npm run nodes` |
 
 Errors are always JSON: `{ "error": "message" }`. Sizes are in bytes, times are ISO 8601 (UTC).
 
@@ -38,7 +38,7 @@ The client says which chunks it has; the Master decides where each one goes.
   "chunks": [
     {
       "index": 0, "hash": "...", "size": 5242880,
-      "targets": [{ "node": "node-2", "url": "http://localhost:4002/chunks/<hash>", "ticket": "..." }]
+      "targets": [{ "node": "node-2", "url": "http://127.0.0.1:4002/chunks/<hash>", "ticket": "..." }]
     }
   ]
 }
@@ -127,7 +127,7 @@ The replica list is rotated per chunk to spread reads. `409` if the file is not 
 ```json
 [
   {
-    "id": "node-1", "address": "http://localhost:4001",
+    "id": "node-1", "address": "http://127.0.0.1:4001",
     "status": "alive",
     "statusChangedAt": "2026-12-08T17:10:39.119Z",
     "lastCameAliveAt": "2026-12-08T17:10:39.119Z",
@@ -227,7 +227,7 @@ Runs the five nodes as child processes so they can be crashed and restarted on p
 
 ```json
 {
-  "id": "node-2", "port": 4002, "address": "http://localhost:4002",
+  "id": "node-2", "port": 4002, "address": "http://127.0.0.1:4002",
   "state": "running", "pid": 2417,
   "startedAt": "2026-12-08T17:11:16.141Z", "stoppedAt": null, "uptimeSeconds": 205, "starts": 3,
   "lastExit": { "code": null, "signal": "SIGKILL", "at": "2026-12-08T17:11:15.585Z", "by": "controller" }

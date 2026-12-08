@@ -11,8 +11,8 @@
 // With a 5s heartbeat, a 16s key lifetime and a 3s monitor loop, expect roughly 11 to 19 seconds.
 import { masterApi, controllerApi } from '@dfs/client-core';
 
-const MASTER = process.env.MASTER_URL || 'http://localhost:3000';
-const CONTROLLER = process.env.CONTROLLER_URL || 'http://localhost:4100';
+const MASTER = process.env.MASTER_URL || 'http://127.0.0.1:3000';
+const CONTROLLER = process.env.CONTROLLER_URL || 'http://127.0.0.1:4100';
 const controller = controllerApi(CONTROLLER);
 const master = masterApi(MASTER);
 const nodeId = process.argv[2];

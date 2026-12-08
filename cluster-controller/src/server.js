@@ -20,7 +20,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const nodeDir = path.resolve(here, '../../storage-node');
 const nodeEntry = path.join(nodeDir, 'src/server.js');
 const port = Number(process.env.CONTROLLER_PORT || CONTROLLER_PORT);
-const masterUrl = process.env.MASTER_URL || `http://localhost:${MASTER_PORT}`;
+const masterUrl = process.env.MASTER_URL || `http://127.0.0.1:${MASTER_PORT}`;
 
 function launch(node) {
   const dataDir = path.join(nodeDir, 'data', node.id);
