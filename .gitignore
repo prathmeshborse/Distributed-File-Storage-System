@@ -1,3 +1,18 @@
-testdata/
-storage-node/data/
+# dependencies
 node_modules/
+
+# chunk data written by the storage nodes
+storage-node/data/
+
+# local test files
+testdata/
+*.partial
+
+# environment overrides
+.env
+
+# OS and editor files
+.DS_Store
+.idea/
+.vscode/
+*.log

@@ -1,50 +1,33 @@
-import express from 'express';
-import uploadInit from './uploadInit.js';
-import { query } from './db.js';
-import complete from './complete.js';
-import download from './download.js';
-import heartbeatRoute from './heartbeatRoute.js';
-import { startNodeHealth } from './health.js';
-import replicationRoute from './replicationRoute.js';
-import { startRepair } from './repair.js';
+import { config } from './config.js';
+import { createDb } from './infra/db.js';
+import { createHeartbeatStore } from './infra/redis.js';
+import { createEventLog } from './services/eventLog.js';
+import { startNodeHealth } from './services/nodeHealth.js';
+import { startRepair } from './services/repair.js';
+import { createApp } from './app.js';
 
-const app = express();
-// app.use(express.json()); // fine here: Master only receives small JSON, never file bytes
-app.use(express.json({ limit: '5mb' }));
-app.use('/api', uploadInit);
-app.use('/api', complete);
-app.use('/api', download);
-app.use('/api', heartbeatRoute);
-app.use('/api', replicationRoute);
+// Wiring only: connect the pieces, start the HTTP server and the two background loops.
 
-const PORT = Number(process.env.PORT || 3000);
+const db = createDb(config.databaseUrl);
+const heartbeats = createHeartbeatStore({ url: config.redisUrl, ttlSeconds: config.heartbeatTtlSeconds });
+const events = createEventLog({ size: config.eventLogSize });
+const deps = { db, heartbeats, events, config };
 
-// Is the Master up, and can it reach the database?
-app.get('/health', async (_req, res) => {
-	try {
-		const rows = await query('SELECT now() AS time');
-		res.json({ ok: true, dbTime: rows[0].time });
-	} catch (err) {
-		console.error('health check failed:', err.message);
-		res.status(503).json({ ok: false, error: 'database unreachable' });
-	}
+const app = createApp(deps);
+
+const server = app.listen(config.port, () => {
+  console.log(
+    `master listening on :${config.port} (replicas ${config.replicas}, write quorum ${config.writeQuorum})`
+  );
+  startNodeHealth(deps); // heartbeats in Redis -> node status in PostgreSQL
+  startRepair(deps); // under-replicated chunks -> new copies
 });
 
-// List the storage nodes known to the system.
-app.get('/api/admin/nodes', async (_req, res) => {
-	try {
-		const rows = await query(
-			'SELECT id, address, status, last_heartbeat FROM nodes ORDER BY id'
-		);
-		res.json(rows);
-	} catch (err) {
-		console.error('listing nodes failed:', err.message);
-		res.status(500).json({ error: 'could not list nodes' });
-	}
-});
-
-app.listen(PORT, () => {
-	console.log(`master listening on :${PORT}`);
-	startNodeHealth();
-	startRepair();
-});
+// Ctrl+C: stop accepting requests, then close the connections.
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.on(signal, () => {
+    server.close();
+    Promise.allSettled([db.close(), heartbeats.close()]).then(() => process.exit(0));
+    setTimeout(() => process.exit(0), 2000).unref();
+  });
+}

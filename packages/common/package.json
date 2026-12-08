@@ -1,0 +1,14 @@
+{
+  "name": "@dfs/common",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Code shared by the Master, the storage nodes, the controller and the clients: tickets, CORS, cluster layout, test runner",
+  "type": "module",
+  "exports": {
+    "./tickets": "./src/tickets.js",
+    "./http": "./src/http.js",
+    "./cluster": "./src/cluster.js",
+    "./testing": "./src/testing.js",
+    "./env": "./src/env.js"
+  }
+}

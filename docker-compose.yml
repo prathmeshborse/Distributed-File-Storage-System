@@ -1,0 +1,39 @@
+# Infrastructure only: PostgreSQL and Redis. The Master and the storage nodes run as local
+# Node.js processes (npm run master, npm run nodes), so you can stop and restart them freely.
+#
+#   npm run infra:up      start both in the background
+#   npm run db:reset      (re)create the tables
+#   npm run infra:down    stop both (data in the pgdata volume is kept)
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: dfs
+      POSTGRES_DB: dfs
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Creates the tables the first time the volume is empty.
+      - ./master/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d dfs']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  redis:
+    image: redis:7-alpine
+    # Heartbeats are soft state: no need to save anything to disk.
+    command: ['redis-server', '--save', '', '--appendonly', 'no']
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  pgdata:

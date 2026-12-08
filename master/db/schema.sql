@@ -2,19 +2,16 @@
 -- Postgres is the source of truth for WHAT exists and WHERE it actually is.
 -- (The hash ring only decides where chunks SHOULD go. Reads use chunk_locations.)
 
+--
+-- Apply it (this ERASES all metadata):   npm run db:reset
+-- There are no users or logins: this project runs on one machine only.
+
 -- Make re-running this file safe while you are experimenting.
 DROP TABLE IF EXISTS chunk_locations;
 DROP TABLE IF EXISTS chunks;
 DROP TABLE IF EXISTS files;
 DROP TABLE IF EXISTS nodes;
-DROP TABLE IF EXISTS users;
-
-CREATE TABLE users (
-    id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    email         TEXT NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL,
-    created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
-);
+DROP TABLE IF EXISTS users;  -- from older versions of this schema
 
 -- One row per storage server. Heartbeats live in Redis; this table is the durable record.
 CREATE TABLE nodes (
@@ -28,7 +25,6 @@ CREATE TABLE nodes (
 
 CREATE TABLE files (
     id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id      UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     filename     TEXT NOT NULL,
     total_size   BIGINT NOT NULL CHECK (total_size >= 0),
     total_chunks INT NOT NULL CHECK (total_chunks > 0),
@@ -61,12 +57,12 @@ CREATE TABLE chunk_locations (
 );
 
 -- Indexes for the queries the system runs constantly.
-CREATE INDEX idx_files_user            ON files (user_id);
+CREATE INDEX idx_files_created         ON files (created_at DESC);
 CREATE INDEX idx_chunks_hash           ON chunks (chunk_hash);
 CREATE INDEX idx_locations_node_status ON chunk_locations (node_id, status);
 CREATE INDEX idx_locations_chunk       ON chunk_locations (chunk_id, status);
 
--- Seed some nodes so you can experiment right away.
+-- The five local nodes. Must match packages/common/src/cluster.js (a test checks this).
 INSERT INTO nodes (id, address) VALUES
     ('node-1', 'http://localhost:4001'),
     ('node-2', 'http://localhost:4002'),

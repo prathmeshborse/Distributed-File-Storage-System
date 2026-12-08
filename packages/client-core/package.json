@@ -1,0 +1,12 @@
+{
+  "name": "@dfs/client-core",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Upload and download engine with live events; runs in Node and in the browser",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./node": "./src/node.js",
+    "./browser": "./src/browser.js"
+  }
+}

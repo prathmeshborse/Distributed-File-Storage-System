@@ -1,0 +1,39 @@
+{
+  "name": "distributed-file-system-learning",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A scaled-down GFS/HDFS-style distributed file store: chunking, consistent hashing, 3x replication, write quorum, heartbeats and self-repair",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "master",
+    "storage-node",
+    "cluster-controller",
+    "cli"
+  ],
+  "scripts": {
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down",
+    "db:reset": "node master/db/reset.js",
+    "master": "npm run start --workspace=@dfs/master",
+    "nodes": "npm run start --workspace=@dfs/cluster-controller",
+    "upload": "node cli/upload.js",
+    "download": "node cli/download.js",
+    "test": "node scripts/test-all.js",
+    "e2e:smoke": "node scripts/e2e/smoke.js",
+    "e2e:stop-start": "node scripts/e2e/stop-start.js",
+    "bench:streams": "bash scripts/bench/bench-streams.sh",
+    "measure:detection": "node scripts/bench/measure-detection.js",
+    "measure:recovery": "node scripts/bench/measure-recovery.js",
+    "ring:experiment": "node master/src/domain/ring/experiment.js",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "^3.3.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

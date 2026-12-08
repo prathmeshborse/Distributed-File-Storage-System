@@ -1,9 +1,5 @@
 import { statfs } from 'node:fs/promises';
-import { signTicket } from './ticket.js';
-
-// Must match master/src/heartbeat.js
-const HEARTBEAT_SUBJECT = 'heartbeat';
-const HEARTBEAT_TICKET_TTL_SECONDS = 10; // a captured heartbeat is useless after this
+import { signHeartbeat } from '@dfs/common/tickets';
 
 // Every `intervalMs`, tell the Master "I am alive", signed with the shared secret.
 // If the Master is unreachable, keep trying quietly: the node itself works fine without it.
@@ -21,11 +17,7 @@ export function startHeartbeat({ nodeId, secret, masterUrl, intervalMs = 5000, d
         // ignore: the heartbeat is still valid without it
       }
 
-      const ticket = signTicket(
-        { op: 'heartbeat', hash: HEARTBEAT_SUBJECT, node: nodeId },
-        secret,
-        HEARTBEAT_TICKET_TTL_SECONDS
-      );
+      const ticket = signHeartbeat(nodeId, secret);
 
       const res = await fetch(`${masterUrl}/api/internal/heartbeat`, {
         method: 'POST',

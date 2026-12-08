@@ -1,0 +1,15 @@
+{
+  "name": "@dfs/cluster-controller",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DEV ONLY: runs the five storage nodes and stops/starts them over HTTP",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "@dfs/common": "*",
+    "@dfs/storage-node": "*"
+  }
+}
