@@ -8,6 +8,7 @@
 services:
   postgres:
     image: postgres:16-alpine
+    container_name: dfs-postgres
     environment:
       POSTGRES_PASSWORD: dfs
       POSTGRES_DB: dfs
@@ -25,6 +26,7 @@ services:
 
   redis:
     image: redis:7-alpine
+    container_name: dfs-redis
     # Heartbeats are soft state: no need to save anything to disk.
     command: ['redis-server', '--save', '', '--appendonly', 'no']
     ports:
