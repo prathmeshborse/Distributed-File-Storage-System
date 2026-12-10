@@ -64,6 +64,7 @@ flowchart LR
 | `packages/client-core/` | Upload and download engine with events, API clients, the stop/start scenario. Runs in Node and the browser |
 | `cluster-controller/` | Dev-only process manager for the five nodes |
 | `cli/` | `upload.js`, `download.js`: thin wrappers around client-core |
+| `web/` | The web UI (React + Vite). `src/lib/replicaGrid.js` turns events into grid cells; `src/components/` draws them |
 
 The rule that keeps this testable: anything with a decision in it lives in `domain/` as a pure function
 and gets unit tests; `services/` and `routes/` only connect those functions to PostgreSQL, Redis and HTTP.

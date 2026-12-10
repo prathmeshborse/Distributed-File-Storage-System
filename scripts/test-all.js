@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SEARCH = ['packages', 'master', 'storage-node', 'cluster-controller', 'cli', 'tests'];
+const SEARCH = ['packages', 'master', 'storage-node', 'cluster-controller', 'cli', 'web', 'tests'];
 
 function findTests(dir) {
   let found = [];

@@ -1,0 +1,22 @@
+{
+  "name": "@dfs/web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Web UI: watch replicas land, crash nodes, see the repair",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@dfs/client-core": "*",
+    "@dfs/common": "*",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.0.0",
+    "vite": "^7.1.0"
+  }
+}

@@ -11,6 +11,8 @@ All from the project root.
 | `npm run db:reset` | Recreate all tables. **Erases all file metadata** |
 | `npm run master` | The Master on :3000 |
 | `npm run nodes` | The cluster controller on :4100, which starts the five nodes on :4001-4005 |
+| `npm run web` | The web UI (Vite dev server) on http://127.0.0.1:5173 |
+| `npm run web:build` | A production build of the UI in `web/dist` |
 | `npm run upload -- <file> [--streams 4] [--delay-ms 0] [--events] [--json]` | Upload a file |
 | `npm run download -- <fileId> <out> [--streams 4] [--force] [--json]` | Download a file |
 | `npm test` | Every unit and integration test (no database or servers needed) |
@@ -70,6 +72,7 @@ npm test
 | `storage-node/test/chunkStore.test.js` | The safe write path: hash check, size limit, no leftovers |
 | `storage-node/test/replicate.test.js` | Node-to-node copy over real HTTP and files |
 | `cluster-controller/test/controller.test.js` | Process supervision and the controller API, with fake processes |
+| `web/test/replicaGrid.test.js` | How upload events and the Master's view become grid cells |
 | `tests/repair-integration.test.js` | The real repair cycle against real storage-node handlers |
 
 The end-to-end scripts in `scripts/e2e/` need PostgreSQL, Redis, the Master and the controller running.

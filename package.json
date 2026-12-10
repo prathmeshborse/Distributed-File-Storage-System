@@ -10,7 +10,8 @@
     "master",
     "storage-node",
     "cluster-controller",
-    "cli"
+    "cli",
+    "web"
   ],
   "scripts": {
     "infra:up": "docker compose up -d",
@@ -18,6 +19,8 @@
     "db:reset": "node master/db/reset.js",
     "master": "npm run start --workspace=@dfs/master",
     "nodes": "npm run start --workspace=@dfs/cluster-controller",
+    "web": "npm run dev --workspace=@dfs/web",
+    "web:build": "npm run build --workspace=@dfs/web",
     "upload": "node cli/upload.js",
     "download": "node cli/download.js",
     "test": "node scripts/test-all.js",

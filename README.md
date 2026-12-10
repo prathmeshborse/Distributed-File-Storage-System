@@ -6,7 +6,7 @@ It runs on one machine, with no login: the algorithms are real implementations, 
 
 ```mermaid
 flowchart LR
-    C["Client<br/>CLI, web UI later"] -- "metadata and tickets" --> M["Master"]
+    C["Client<br/>web UI, CLI"] -- "metadata and tickets" --> M["Master"]
     M --> PG[("PostgreSQL")]
     M --> R[("Redis<br/>heartbeats")]
     C == "chunk bytes, direct" ==> N["Storage nodes 1-5"]
@@ -27,7 +27,7 @@ The Master handles only metadata; file bytes flow directly between clients and n
 | API for a web UI: CORS, file list, replica map, node stats, event log, config | Done |
 | Cluster controller: stop and start nodes over HTTP | Done |
 | Stop/start-mid-upload scenario test | Done |
-| Web UI (live replica grid, stop/start buttons, event panel) | Next |
+| Web UI: live replica grid, stop/start buttons, activity feed, crash test button | Done |
 | Integrity scrubber, excess-replica and abandoned-upload cleanup | Not built |
 
 ## Quick start
@@ -40,12 +40,17 @@ npm run infra:up       # PostgreSQL + Redis in Docker
 npm run db:reset       # create the tables (erases existing metadata)
 ```
 
-Then, in two terminals:
+Then, in three terminals:
 
 ```bash
 npm run nodes          # cluster controller + 5 storage nodes (ports 4001-4005)
 npm run master         # the Master on :3000 (wait ~20 s warm-up before killing nodes)
+npm run web            # the web UI on http://127.0.0.1:5173 (opens in your browser)
 ```
+
+In the UI: choose a file, set the speed to Slow, press Upload, and press Stop on a node while the
+chunks are landing. Its copies turn red, the upload still succeeds, and after you press Start the
+repair loop fills the gaps in gold. Or press Run crash test to do all of that automatically.
 
 Try it:
 
@@ -83,6 +88,7 @@ npm test                                                # all unit and integrati
 │   ├── common/              shared: tickets, CORS, cluster layout, settings reader, test runner
 │   └── client-core/         upload/download engine with events (Node and browser), scenario
 ├── cluster-controller/      dev only: runs the 5 nodes, stop/start over HTTP
+├── web/                     the web UI (React + Vite)
 ├── cli/                     upload.js, download.js
 ├── scripts/                 test-all.js, e2e/, bench/
 ├── tests/                   cross-package integration test
