@@ -6,21 +6,19 @@
   "license": "MIT",
   "type": "module",
   "workspaces": [
-    "packages/*",
-    "master",
-    "storage-node",
-    "cluster-controller",
-    "cli",
-    "web"
+    "shared/*",
+    "backend/*",
+    "frontend",
+    "cli"
   ],
   "scripts": {
     "infra:up": "docker compose up -d",
     "infra:down": "docker compose down",
-    "db:reset": "node master/db/reset.js",
+    "db:reset": "node backend/master/db/reset.js",
     "master": "npm run start --workspace=@dfs/master",
     "nodes": "npm run start --workspace=@dfs/cluster-controller",
-    "web": "npm run dev --workspace=@dfs/web",
-    "web:build": "npm run build --workspace=@dfs/web",
+    "web": "npm run dev --workspace=@dfs/frontend",
+    "web:build": "npm run build --workspace=@dfs/frontend",
     "upload": "node cli/upload.js",
     "download": "node cli/download.js",
     "test": "node scripts/test-all.js",
@@ -29,7 +27,7 @@
     "bench:streams": "bash scripts/bench/bench-streams.sh",
     "measure:detection": "node scripts/bench/measure-detection.js",
     "measure:recovery": "node scripts/bench/measure-recovery.js",
-    "ring:experiment": "node master/src/domain/ring/experiment.js",
+    "ring:experiment": "node backend/master/src/domain/ring/experiment.js",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

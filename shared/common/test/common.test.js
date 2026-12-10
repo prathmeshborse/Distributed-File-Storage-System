@@ -130,7 +130,7 @@ test('the cluster has five nodes on ports 4001-4005', () => {
 });
 
 test('schema.sql seeds exactly the nodes in cluster.js', async () => {
-  const sql = await readFile(new URL('../../../master/db/schema.sql', import.meta.url), 'utf8');
+  const sql = await readFile(new URL('../../../backend/master/db/schema.sql', import.meta.url), 'utf8');
   const seeded = [...sql.matchAll(/\('(node-\d+)',\s*'([^']+)'\)/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(
     seeded,

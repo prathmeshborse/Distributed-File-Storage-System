@@ -2,7 +2,7 @@
 node_modules/
 
 # chunk data written by the storage nodes
-storage-node/data/
+backend/storage-node/data/
 
 # local test files
 testdata/

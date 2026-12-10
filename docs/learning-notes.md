@@ -12,7 +12,7 @@ you wrote while learning was lost.
 
 ## 1. Streaming a chunk to disk
 
-Code: `storage-node/src/chunkStore.js` (`write`), used by both `POST /chunks/:hash` and `POST /replicate/:hash`.
+Code: `backend/storage-node/src/chunkStore.js` (`write`), used by both `POST /chunks/:hash` and `POST /replicate/:hash`.
 
 ### Why the storage node has no `express.json()` or `express.raw()`
 
@@ -183,7 +183,7 @@ Client                         Server (POST /chunks/abc...)                  Dis
 
 ## 2. Tickets
 
-Code: `packages/common/src/tickets.js`.
+Code: `shared/common/src/tickets.js`.
 
 ### Format
 
@@ -279,7 +279,7 @@ chunk), `stored` (a node's receipt), and `heartbeat` (a node says it is alive).
 
 ## 3. Hash ring
 
-Code: `master/src/domain/ring/HashRing.js`. These are the plans you implemented, kept as written.
+Code: `backend/master/src/domain/ring/HashRing.js`. These are the plans you implemented, kept as written.
 
 ### TODO 1: BINARY SEARCH.
 

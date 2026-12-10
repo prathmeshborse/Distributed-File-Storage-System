@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SEARCH = ['packages', 'master', 'storage-node', 'cluster-controller', 'cli', 'web', 'tests'];
+const SEARCH = ['shared', 'backend', 'frontend', 'cli', 'tests'];
 
 function findTests(dir) {
   let found = [];
@@ -42,10 +42,10 @@ for (const file of files) {
   totalPassed += Number(summary.split(' ')[0]) || 0;
 
   if (run.status === 0) {
-    console.log(`PASS  ${rel.padEnd(48)} ${summary}`);
+    console.log(`PASS  ${rel.padEnd(52)} ${summary}`);
   } else {
     failed++;
-    console.log(`FAIL  ${rel.padEnd(48)} ${summary || 'did not run (see below)'}`);
+    console.log(`FAIL  ${rel.padEnd(52)} ${summary || 'did not run (see below)'}`);
     const lines = output.split('\n').filter((l) => /FAIL|Error|Cannot find/.test(l));
     for (const l of lines.slice(0, 6)) console.log(`        ${l.trim()}`);
   }

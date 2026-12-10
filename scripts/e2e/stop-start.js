@@ -5,7 +5,7 @@
 //
 // Needs: PostgreSQL + Redis (npm run infra:up), the Master (npm run master) and the
 // cluster controller (npm run nodes). The steps and checks are in
-// packages/client-core/src/scenario.js; the UI's scenario button will run the same code.
+// shared/client-core/src/scenario.js; the UI's crash test button runs the same code.
 import { runStopStartScenario } from '@dfs/client-core';
 import { MASTER_PORT, CONTROLLER_PORT } from '@dfs/common/cluster';
 

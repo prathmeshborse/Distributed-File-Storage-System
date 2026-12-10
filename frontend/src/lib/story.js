@@ -1,5 +1,5 @@
 // Turns the current state into one plain sentence: "what is happening now".
-// Pure function, tested in web/test/story.test.js.
+// Pure function, tested in frontend/test/story.test.js.
 //
 //   upload  the upload running from this page, or null:
 //           { name, stage: 'hashing'|'sending'|'completing'|'saved'|'rejected', done, total, failed, failedNodes }

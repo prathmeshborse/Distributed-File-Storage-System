@@ -30,7 +30,7 @@ export function masterApi(masterUrl) {
   };
 }
 
-// The dev-only cluster controller (see cluster-controller/).
+// The dev-only cluster controller (see backend/cluster-controller/).
 export function controllerApi(controllerUrl) {
   return {
     nodes: () => getJson(`${controllerUrl}/nodes`),

@@ -27,9 +27,21 @@
 | Decision | Choice | Why |
 |---|---|---|
 | No users | The `users` table and `user_id` were removed | The project runs on one machine with no login. The placeholder user only caused confusion after database resets |
-| One shared package | `packages/common` holds tickets, CORS and the cluster layout; npm workspaces link it | Two identical copies of the ticket code could drift apart, and a security fix would have been needed twice |
+| One shared package | `shared/common` holds tickets, CORS and the cluster layout; npm workspaces link it | Two identical copies of the ticket code could drift apart, and a security fix would have been needed twice |
 | One write path on the node | `chunkStore.write` is used by uploads and by repair copies | The temp file, hash check, fsync and rename rules live in one place |
 | Settings checked at startup | `config.js` per service collects every problem and refuses to start | `WRITE_QUORUM > REPLICAS` would make every upload fail; now it is caught before the first request |
 | Event log in memory | The last 1000 events, polled with `?after=<id>`, with a `bootId` | Simple, enough for a live panel; nothing durable depends on it |
 | Real kills for the stop button | The cluster controller sends SIGKILL to a real process | It shows true failure behaviour (refused connections, missed heartbeats), like the earlier experiments |
-| Upload engine shared with the UI | `packages/client-core` uses only `fetch` and Web Crypto | The command line, the scenario test and the future web UI run the same code and see the same events |
+| Upload engine shared with the UI | `shared/client-core` uses only `fetch` and Web Crypto | The command line, the scenario test and the frontend run the same code and see the same events |
+
+## Decisions from the frontend and final rounds
+
+| Decision | Choice | Why |
+|---|---|---|
+| A guided page, not a dashboard | "How it works", a live "Happening now" sentence, and numbered steps (upload, break a node, watch it heal) | The first UI showed everything at once and was hard to follow |
+| Narration as a pure function | `frontend/src/lib/story.js` decides the sentence; tested on its own | The most important text on the page is easy to get subtly wrong |
+| Two views of each node | The controller's process state next to the Master's status | The gap between them is the failure-detection delay, the thing worth seeing |
+| Tailwind CSS v4 | Utility classes, colours from Tailwind's slate and blue scales | One consistent palette with no separate stylesheet to keep in step |
+| Own icon set | A dozen simple line icons in `components/icons.jsx` | No icon dependency for a handful of shapes |
+| `127.0.0.1` instead of `localhost` | Every service address | On macOS, `localhost` tries IPv6 and IPv4 with a 250 ms limit each, and parallel uploads hit it |
+| backend / frontend / shared folders | Services in `backend/`, the UI in `frontend/`, code both use in `shared/` | Shows at a glance what runs where |

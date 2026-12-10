@@ -15,7 +15,7 @@ The core principle is the separation of the **control plane** (metadata, small a
 
 ```mermaid
 flowchart LR
-    C["Client<br/>command-line tools, web UI later"]
+    C["Clients<br/>frontend (browser), command line"]
 
     subgraph CP["Control plane"]
         M["Master<br/>Node.js and Express"]
@@ -43,7 +43,7 @@ flowchart LR
 
 | Component | Role |
 |---|---|
-| **Client** | Splits files into 5 MB chunks, hashes each, uploads and downloads in parallel with a bounded worker pool, verifies every chunk, reassembles. The engine is `packages/client-core`, shared by the command-line tools and the future web UI; it reports every step as an event. |
+| **Client** | Splits files into 5 MB chunks, hashes each, uploads and downloads in parallel with a bounded worker pool, verifies every chunk, reassembles. The engine is `shared/client-core`, used by both the frontend and the command-line tools; it reports every step as an event. |
 | **Master** | Validates requests, runs the hash ring, signs expiring tickets, records everything in PostgreSQL, verifies receipts and enforces the write quorum, monitors node health, runs the repair loop. It never touches file bytes. |
 | **Storage nodes** | Simple chunk stores: save a chunk, return a chunk, copy a chunk from another node when told to, send heartbeats. They hold no global knowledge. |
 | **PostgreSQL** | Durable source of truth: files, chunks, nodes, and which node has which chunk. |
@@ -54,17 +54,17 @@ flowchart LR
 
 | Folder | What lives there |
 |---|---|
-| `master/src/domain/` | Pure logic, no I/O: hash ring, placement, write quorum, manifest, heartbeat decisions, repair planning, API views |
-| `master/src/services/` | Background loops and outgoing calls: failure monitor, repair loop, node-to-node copy, event log |
-| `master/src/routes/` | HTTP endpoints: upload, files, heartbeat, admin |
-| `master/src/infra/` | PostgreSQL and Redis connections |
-| `master/src/config.js` | Every Master setting, checked at startup |
-| `storage-node/src/` | `server.js` (routes), `chunkStore.js` (the one safe write path), `replicate.js`, `heartbeat.js`, `config.js` |
-| `packages/common/` | Code both sides need: tickets, receipts, heartbeats, CORS, cluster layout, settings reader, test runner |
-| `packages/client-core/` | Upload and download engine with events, API clients, the stop/start scenario. Runs in Node and the browser |
-| `cluster-controller/` | Dev-only process manager for the five nodes |
+| `backend/master/src/domain/` | Pure logic, no I/O: hash ring, placement, write quorum, manifest, heartbeat decisions, repair planning, API views |
+| `backend/master/src/services/` | Background loops and outgoing calls: failure monitor, repair loop, node-to-node copy, event log |
+| `backend/master/src/routes/` | HTTP endpoints: upload, files, heartbeat, admin |
+| `backend/master/src/infra/` | PostgreSQL and Redis connections |
+| `backend/master/src/config.js` | Every Master setting, checked at startup |
+| `backend/storage-node/src/` | `server.js` (routes), `chunkStore.js` (the one safe write path), `replicate.js`, `heartbeat.js`, `config.js` |
+| `shared/common/` | Code both sides need: tickets, receipts, heartbeats, CORS, cluster layout, settings reader, test runner |
+| `shared/client-core/` | Upload and download engine with events, API clients, the stop/start scenario. Runs in Node and the browser |
+| `backend/cluster-controller/` | Dev-only process manager for the five nodes |
 | `cli/` | `upload.js`, `download.js`: thin wrappers around client-core |
-| `web/` | The web UI (React + Vite). `src/lib/replicaGrid.js` turns events into grid cells; `src/components/` draws them |
+| `frontend/` | The web UI (React + Vite). `src/lib/replicaGrid.js` turns events into grid cells; `src/components/` draws them |
 
 The rule that keeps this testable: anything with a decision in it lives in `domain/` as a pure function
 and gets unit tests; `services/` and `routes/` only connect those functions to PostgreSQL, Redis and HTTP.

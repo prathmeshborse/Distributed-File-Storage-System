@@ -13,7 +13,7 @@ import { createControllerHandler } from './app.js';
 //   npm run nodes                    starts the controller and all five nodes
 //   NO_AUTOSTART=1 npm run nodes     starts the controller only
 //
-// Each node keeps its chunks in storage-node/data/node-N, so a restarted node still has its data.
+// Each node keeps its chunks in backend/storage-node/data/node-N, so a restarted node still has its data.
 // Ctrl+C stops the controller and every node.
 
 const here = path.dirname(fileURLToPath(import.meta.url));

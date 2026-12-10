@@ -1,5 +1,5 @@
 node_modules
 package-lock.json
-storage-node/data
+backend/storage-node/data
 testdata
 *.md

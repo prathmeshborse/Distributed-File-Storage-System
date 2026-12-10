@@ -1,5 +1,5 @@
 {
-  "name": "@dfs/web",
+  "name": "@dfs/frontend",
   "version": "1.0.0",
   "private": true,
   "description": "Web UI: watch replicas land, crash nodes, see the repair",

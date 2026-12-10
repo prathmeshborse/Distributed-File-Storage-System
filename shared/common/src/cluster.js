@@ -1,6 +1,6 @@
 // The local cluster layout, in one place.
 //
-// master/db/schema.sql seeds the same five nodes; packages/common/test/cluster.test.js
+// backend/master/db/schema.sql seeds the same five nodes; shared/common/test/common.test.js
 // fails if the two ever disagree.
 
 // 127.0.0.1 rather than "localhost": on macOS "localhost" means both ::1 (IPv6) and 127.0.0.1,

@@ -11,7 +11,7 @@ Three HTTP services. All of them answer CORS preflights, so a browser page on an
 
 Errors are always JSON: `{ "error": "message" }`. Sizes are in bytes, times are ISO 8601 (UTC).
 
-`packages/client-core/src/api.js` wraps every read endpoint below (`masterApi`, `controllerApi`).
+`shared/client-core/src/api.js` wraps every read endpoint below (`masterApi`, `controllerApi`).
 
 ---
 

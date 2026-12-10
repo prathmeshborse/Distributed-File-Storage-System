@@ -1,5 +1,5 @@
 // Experiment: how evenly does the ring spread keys, and how many keys move when a node is removed?
-// Run from the project root:  node master/src/domain/ring/experiment.js
+// Run from the project root:  npm run ring:experiment
 import { HashRing, hash } from './HashRing.js';
 
 const NODE_COUNT = 10;

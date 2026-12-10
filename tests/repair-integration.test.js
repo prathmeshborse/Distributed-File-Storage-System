@@ -11,10 +11,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 
-import { runRepairCycle, startRepairLoop } from '../master/src/services/repairCycle.js';
-import { copyChunk } from '../master/src/services/copyChunk.js';
+import { runRepairCycle, startRepairLoop } from '../backend/master/src/services/repairCycle.js';
+import { copyChunk } from '../backend/master/src/services/copyChunk.js';
 import { verifyTicket } from '@dfs/common/tickets';
-import { createReplicateHandler } from '../storage-node/src/replicate.js';
+import { createReplicateHandler } from '../backend/storage-node/src/replicate.js';
 
 const SECRET = 'integration-secret';
 const sha = (b) => createHash('sha256').update(b).digest('hex');

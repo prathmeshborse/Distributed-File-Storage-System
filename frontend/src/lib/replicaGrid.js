@@ -1,5 +1,5 @@
 // The replica grid: one row per chunk, one cell per node.
-// Pure functions (no React), so they are easy to test: web/test/replicaGrid.test.js.
+// Pure functions (no React), so they are easy to test: frontend/test/replicaGrid.test.js.
 //
 // Cell states:
 //   planned    the Master chose this node; nothing sent yet
